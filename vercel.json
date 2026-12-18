@@ -1,4 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["hnd1"]
+  "regions": ["hnd1"],
+  "schedules": {
+    "supabase-keep-alive": {
+      "schedule": "0 */6 * * *",
+      "path": "/api/cron/keep-alive",
+      "requestMethod": "GET"
+    }
+  }
 }

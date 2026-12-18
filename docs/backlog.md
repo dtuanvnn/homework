@@ -98,6 +98,28 @@ Phụ thuộc: bài viết tay lưu dạng nét bút (`EssayValue.ink`, `lib/ink
 - **Phạm vi.** Giữ định dạng ở review/soạn thảo, làm bài, chấm, kết quả, bản in và offline; tương thích công thức `$…$`, ô trống `___` và đọc thành tiếng (không đọc ký hiệu định dạng).
 - **Đã triển khai (2026-10-30).** Định dạng dùng chung trên các màn, giữ công thức và chỗ trống, bỏ ký hiệu khi đọc thành tiếng; có kiểm thử bộ phân tích, bật/tắt từng định dạng, luồng scan → editor → câu hỏi cho học sinh và thao tác trên iPad. Luồng quét đã được bổ sung hướng dẫn giữ dấu nhấn in sẵn; độ chính xác nhận diện vẫn cần phụ huynh kiểm tra ở bước review.
 
+## Đề PDF trực tiếp (viết tay trên iPad)
+
+**Nhu cầu.** Phụ huynh đã có sẵn đề bài dạng PDF trình bày đẹp, không muốn quét lại thành câu hỏi trong kho. Muốn kho đề giữ nguyên tệp PDF để con mở trên iPad, viết trực tiếp lên đề rồi lưu lại bài làm. Chấm bài có hai cách: AI chấm tệp PDF đã lưu, hoặc phụ huynh tự chấm.
+
+**Đã chốt (2026-12-18).**
+- **Đề PDF trong kho.** Kho đề nhận thẳng tệp PDF, không qua AI scan và không tách thành câu hỏi; phụ huynh xem trước được các trang PDF. Thẻ đề và trang chi tiết ghi rõ "PDF trực tiếp" (kèm biểu tượng PDF) để không lẫn với đề câu hỏi.
+- **Viết trực tiếp trên iPad.** Con mở đề PDF ngay trong màn làm bài, viết tay lên từng trang bằng Apple Pencil, lưu nháp và nộp bài. Bài đã viết được lưu theo từng lượt làm để con mở lại xem.
+- **Hai cách chấm.** (1) AI đọc bản PDF đã nộp và gợi ý điểm/nhận xét; (2) phụ huynh tự chấm. Như các chỗ khác, AI chỉ gợi ý và phụ huynh xác nhận trước khi lưu điểm.
+
+**Cần chốt khi viết spec.**
+- **Căn cứ chấm của AI.** Đề PDF không có danh sách câu/đáp án trong kho. Phụ huynh tải kèm file đáp án hoặc rubric, nhập thang điểm/yêu cầu, hay để AI tự đọc đề và tự giải? Chấm một điểm tổng thang 10 hay có điểm từng phần? AI có chỉ ra chỗ sai trên trang không?
+- **Lưu bản làm.** Lưu PDF đã flatten nét viết (tải về/in và AI đọc trực tiếp được) hay lưu nét bút theo trang như câu tự luận hiện tại? Bản làm là bản riêng của từng lượt (giữ nguyên tệp đề gốc) hay ghi thẳng vào tệp đề? Có cho tải/in bản làm không?
+- **Phạm vi làm bài.** Chỉ iPad + bút hay cả chuột/cảm ứng; có cần chạy offline (PWA) như đề thường không; giới hạn số trang/dung lượng PDF?
+- **Tính năng theo đề.** Giao bài, hạn, làm lại, bài có giờ, sao/chuỗi/báo cáo cho đề PDF tính thế nào khi không có câu đúng/sai, chỉ có điểm tổng?
+- **Chấm tay.** Phụ huynh nhập điểm thang 10 và nhận xét; có cần đánh dấu/nhận xét trực tiếp lên PDF không?
+
+**Hướng làm (đề xuất).**
+- Thêm `format = "pdf"` vào `exercise_format` (hiện có `cau-hoi`, `flashcard`); đề PDF không có dòng `questions`. Tệp gốc lưu qua `attachments` (`kind = "pdf"`, gắn `set_id`) và ký URL như hiện tại.
+- Màn làm bài render trang bằng `pdfjs-dist` (đã dùng trong `src/lib/pdf-client.ts`), phủ lớp viết tay theo trang như `InkEditor`; nháp lưu qua cơ chế autosave hiện tại. Muốn xuất PDF có nét viết cần thêm thư viện ghi PDF (hiện chỉ có `pdfjs-dist` để đọc).
+- Màn chấm dùng lại luồng chấm bài làm giấy (`GradeAttempt`, `gradePaperWithAI`) nhưng hiện PDF đã viết thay cho ảnh scan; nút AI chấm đi qua `ask()` với prompt/schema thuần trong `src/lib/ai/`. `storageFileBlocks()` hiện chỉ gửi PDF cho Claude, DeepSeek phải render trang thành ảnh.
+- Các chỗ đang giả định mọi bộ đề có câu hỏi (giao bài, gói offline, `gradeAttempt`, tính sao/chuỗi/báo cáo) cần một nhánh cho đề PDF, không được chạy trên danh sách câu rỗng.
+
 ## Gợi ý tính năng khác (chưa chốt)
 
 - Ôn lại câu sai (lặp lại ngắt quãng, lấy từ `answers.question`).

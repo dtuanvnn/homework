@@ -33,6 +33,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // The service worker, the offline screen and the math keyboard fonts load without a PIN (the offline screen holds no data).
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|manifest.webmanifest|sounds/|sw.js|offline|mathlive/).*)"],
+  // The service worker, the offline screen, the math keyboard fonts and the keep-alive
+  // schedule load without a PIN (the schedule checks CRON_SECRET itself; the offline screen holds no data).
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|manifest.webmanifest|sounds/|sw.js|offline|mathlive/|api/cron/).*)"],
 }
