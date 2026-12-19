@@ -1,5 +1,51 @@
 import { expect, type Page } from "@playwright/test"
 
+export interface CapturedPrint {
+  title: string
+  text: string
+  images: string[]
+  sheetDisplay: string
+  otherDisplayed: number
+}
+
+/**
+ * Replaces `window.print` before the app loads and records what the printable
+ * sheet contained at the moment printing was requested, instead of opening the
+ * real print dialog.
+ */
+export async function stubPrint(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as {
+      __print?: { title: string; text: string; images: string[]; sheetDisplay: string; otherDisplayed: number }
+    }
+    window.print = () => {
+      const root = document.getElementById("homework-print")
+      w.__print = {
+        title: document.title,
+        text: root?.textContent ?? "",
+        images: root ? Array.from(root.querySelectorAll("img")).map((img) => img.getAttribute("src") ?? "") : [],
+        sheetDisplay: root ? getComputedStyle(root).display : "missing",
+        otherDisplayed: Array.from(document.body.children).filter(
+          (el) => el.id !== "homework-print" && getComputedStyle(el).display !== "none",
+        ).length,
+      }
+    }
+  })
+}
+
+/** Clears the last captured print so a second export on the same page can be observed. */
+export async function clearPrint(page: Page) {
+  await page.evaluate(() => {
+    delete (window as unknown as { __print?: unknown }).__print
+  })
+}
+
+/** Waits for the stubbed print call and returns what it captured. */
+export async function waitForPrint(page: Page): Promise<CapturedPrint> {
+  await page.waitForFunction(() => Boolean((window as unknown as { __print?: unknown }).__print), undefined, { timeout: 20_000 })
+  return page.evaluate(() => (window as unknown as { __print: CapturedPrint }).__print)
+}
+
 /**
  * Full page load that waits for React to hydrate (AppFrame sets `data-mode` on
  * <html> in an effect), so the first click lands on a live button. Student

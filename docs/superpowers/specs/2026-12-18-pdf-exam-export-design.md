@@ -1,6 +1,6 @@
 # Export exam sets to PDF: design
 
-Date: 2026-12-18 · Status: draft design · Backlog: `docs/backlog.md` → "Gợi ý tính năng khác" → "xuất PDF đề và báo cáo" (exam part only)
+Date: 2026-12-18 · Status: implemented (plan: `docs/superpowers/plans/2026-12-18-pdf-exam-export.md`) · Backlog: `docs/backlog.md` → "Gợi ý tính năng khác" → "xuất PDF đề và báo cáo" (exam part only)
 
 ## Why
 

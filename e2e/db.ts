@@ -65,6 +65,20 @@ export async function assign(setId: string, timeLimitMinutes: number | null = nu
   return id
 }
 
+/** A paper assignment of `setId` for the first child, due at the end of today (Vietnam time), with an optional note. */
+export async function assignPaper(setId: string, note = ""): Promise<string> {
+  const [{ id }] = await sql<{ id: string }>(
+    `insert into assignments (student_id, set_id, available_from, due_at, mode, max_attempts, parent_note)
+     select id, $1,
+       (date_trunc('day', now() at time zone 'Asia/Ho_Chi_Minh') at time zone 'Asia/Ho_Chi_Minh'),
+       ((date_trunc('day', now() at time zone 'Asia/Ho_Chi_Minh') + interval '1 day' - interval '1 minute') at time zone 'Asia/Ho_Chi_Minh'),
+       'paper', 2, $2
+     from students order by created_at limit 1 returning id`,
+    [setId, note],
+  )
+  return id
+}
+
 /** The attempts of an assignment, as the offline specs check them. */
 export const attemptsOf = (assignmentId: string) =>
   sql<{ attempt_no: number; submitted: boolean; submitted_offline: boolean; score: number | null; answered: number }>(

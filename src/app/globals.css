@@ -118,7 +118,33 @@
   }
 }
 
+/* Laid out off-screen on screen so its web fonts and figure images start loading before print. */
+#homework-print {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 182mm;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@page {
+  size: A4;
+  margin: 15mm 14mm;
+}
+
 @media print {
   body > *:not(#homework-print) { display: none !important; }
-  #homework-print { display: block !important; }
+  #homework-print {
+    display: block !important;
+    position: static !important;
+    z-index: auto !important;
+    width: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
 }

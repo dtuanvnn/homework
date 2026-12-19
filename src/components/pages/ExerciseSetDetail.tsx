@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, CheckCircle2, Layers, Loader2, Plus, Save, Send, Sparkles } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowLeft, CheckCircle2, FileDown, Layers, Loader2, Plus, Save, Send, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -9,6 +9,7 @@ import GroupEditorSheet, { type GroupEdit } from '@/components/exercise-detail/G
 import QuestionEditorSheet from '@/components/exercise-detail/QuestionEditorSheet'
 import QuestionList from '@/components/exercise-detail/QuestionList'
 import SuggestGroupsSheet from '@/components/exercise-detail/SuggestGroupsSheet'
+import PrintableExercise from '@/components/print/PrintableExercise'
 import SectionHeader from '@/components/shared/SectionHeader'
 import SubjectIcon from '@/components/shared/SubjectIcon'
 import { unwrap } from '@/lib/action-result'
@@ -78,6 +79,8 @@ export default function ExerciseSetDetail({
   /** Bài open in "Sửa bài". */
   const [editingGroupId, setEditingGroupId] = useState<string | null>(null)
   const [suggestion, setSuggestion] = useState<ReturnType<typeof suggestGroups> | null>(null)
+  const [printing, setPrinting] = useState(false)
+  const finishPrint = useCallback(() => setPrinting(false), [])
 
   const dirty = snapshot(draft, questions, attachments) !== baseline
   const points = totalPoints(questions)
@@ -311,7 +314,24 @@ export default function ExerciseSetDetail({
               </p>
             </div>
           </div>
-          <div className="hidden shrink-0 items-center gap-2 md:flex">
+          <Button
+            variant="outline"
+            className="w-fit md:hidden"
+            disabled={questions.length === 0 || saving !== null || printing}
+            onClick={() => setPrinting(true)}
+          >
+            <FileDown />
+            Xuất PDF
+          </Button>
+          <div className="hidden shrink-0 flex-wrap items-center gap-2 md:flex">
+            <Button
+              variant="outline"
+              disabled={questions.length === 0 || saving !== null || printing}
+              onClick={() => setPrinting(true)}
+            >
+              <FileDown />
+              Xuất PDF
+            </Button>
             <Button variant="outline" disabled={saving !== null} onClick={handleAssign}>
               {spinnerOr('assign', <Send />)}
               Giao bài này
@@ -432,6 +452,14 @@ export default function ExerciseSetDetail({
           </Button>
         </div>
       </div>
+
+      {printing && (
+        <PrintableExercise
+          set={{ ...draft, title: draft.title.trim() || 'Bộ bài chưa đặt tên' }}
+          questions={questions}
+          onDone={finishPrint}
+        />
+      )}
 
       <QuestionEditorSheet
         open={sheetOpen}

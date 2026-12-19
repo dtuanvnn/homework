@@ -128,7 +128,7 @@ Phụ thuộc: bài viết tay lưu dạng nét bút (`EssayValue.ink`, `lib/ink
 - Thông báo cho phụ huynh (Web Push hoặc Telegram).
 - Chế độ luyện nhanh (không giao bài, làm ngay).
 - Tiếng Anh nghe/nói (TTS, ghi âm); Tiếng Việt chính tả nghe-viết (có thể dùng lại `lib/speech.ts` và khung viết tay dải của flashcard).
-- Gắn bộ đề với bài học SGK; xuất PDF đề và báo cáo; hỏi AI về bài làm của con.
+- Gắn bộ đề với bài học SGK; xuất PDF báo cáo; hỏi AI về bài làm của con.
 
 ## Đã xong
 
@@ -139,3 +139,4 @@ Phụ thuộc: bài viết tay lưu dạng nét bút (`EssayValue.ink`, `lib/ink
 - Bài có giờ: `specs/2026-10-15-timed-assignments-design.md`.
 - PWA + làm bài offline: `specs/2026-10-17-pwa-offline-design.md`.
 - Flashcard từ vựng: `specs/2026-10-19-vocab-flashcard-design.md`.
+- Xuất PDF đề từ Kho bài tập (A4 dựng lại từ nội dung đã bóc, không dùng ảnh chụp nguồn): `specs/2026-12-18-pdf-exam-export-design.md`.

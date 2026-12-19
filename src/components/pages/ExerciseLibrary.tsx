@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useCallback, useMemo, useRef, useState } from "react"
 import { Search, X } from "lucide-react"
 import { toast } from "sonner"
 import { Input } from "@/components/ui/input"
@@ -9,8 +9,10 @@ import ExerciseCard, {
 import LibraryEmptyState from "@/components/library/LibraryEmptyState"
 import LibraryFilterBar from "@/components/library/LibraryFilterBar"
 import { useRequiredStudent } from "@/components/layout/AppFrame"
+import PrintableExercise from "@/components/print/PrintableExercise"
 import { useLibrary } from "@/state/library-store"
 import { formatVietnameseDate } from "@/lib/format"
+import type { ExerciseSet, Question } from "@/lib/types"
 import {
   EMPTY_FILTERS,
   countActiveFilters,
@@ -36,6 +38,9 @@ export default function ExerciseLibrary({
   const sets = library.sets
   const [creating, setCreating] = useState(false)
   const [query, setQuery] = useState("")
+  const [printing, setPrinting] = useState<{ set: ExerciseSet; questions: Question[] } | null>(null)
+  const exporting = useRef(false)
+  const finishPrint = useCallback(() => setPrinting(null), [])
   const defaultGrade = sets.some((s) => s.grade === student.grade) ? String(student.grade) : "all"
   const [filters, setFilters] = useState<LibraryFilters>({ ...EMPTY_FILTERS, grade: defaultGrade })
 
@@ -75,6 +80,31 @@ export default function ExerciseLibrary({
     onGenerate()
   }
 
+  const exportPdf = async (set: ExerciseSet) => {
+    if (exporting.current) return
+    exporting.current = true
+    let loadingToast: string | number | undefined
+    const timer = window.setTimeout(() => {
+      loadingToast = toast.loading("Đang chuẩn bị bản in…")
+    }, 300)
+    try {
+      const questions = await library.ensureQuestions(set.id, true)
+      if (!questions.length) {
+        toast.error("Bộ bài chưa có câu hỏi để xuất PDF")
+        return
+      }
+      setPrinting({ set, questions })
+    } catch (e) {
+      toast.error("Không tải được bộ đề để xuất PDF", {
+        description: e instanceof Error ? e.message : "Vui lòng thử lại.",
+      })
+    } finally {
+      window.clearTimeout(timer)
+      if (loadingToast !== undefined) toast.dismiss(loadingToast)
+      exporting.current = false
+    }
+  }
+
   const actions: ExerciseCardActions = {
     onOpen: (set) => onOpenSet(set.id),
     onEdit: (set) => onOpenSet(set.id),
@@ -84,6 +114,9 @@ export default function ExerciseLibrary({
       toast.success(`Đã giao bài cho ${student.name}`, {
         description: `“${set.title}” · Hạn ${formatVietnameseDate(assignment.dueDate)}`,
       })
+    },
+    onExport: (set) => {
+      void exportPdf(set)
     },
     onDuplicate: async (set) => {
       if (!(await library.duplicateSet(set.id))) return
@@ -167,6 +200,9 @@ export default function ExerciseLibrary({
             <ExerciseCard key={set.id} set={set} actions={actions} />
           ))}
         </div>
+      )}
+      {printing && (
+        <PrintableExercise set={printing.set} questions={printing.questions} onDone={finishPrint} />
       )}
     </div>
   )

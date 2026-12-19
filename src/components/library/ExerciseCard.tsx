@@ -1,4 +1,4 @@
-import { Copy, Layers, ListChecks, MoreVertical, Pencil, PencilLine, Send, Trash2 } from 'lucide-react'
+import { Copy, FileDown, Layers, ListChecks, MoreVertical, Pencil, PencilLine, Send, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -20,6 +20,7 @@ export interface ExerciseCardActions {
   onOpen: (set: ExerciseSet) => void
   onEdit: (set: ExerciseSet) => void
   onAssign: (set: ExerciseSet) => void
+  onExport: (set: ExerciseSet) => void
   onDuplicate: (set: ExerciseSet) => void
   onDelete: (set: ExerciseSet) => void
 }
@@ -73,6 +74,12 @@ export default function ExerciseCard({ set, actions }: { set: ExerciseSet; actio
               <Send />
               {isDraft ? 'Giao bài (cần hoàn tất)' : 'Giao bài'}
             </DropdownMenuItem>
+            {!flashcard && set.questionCount > 0 && (
+              <DropdownMenuItem onSelect={() => actions.onExport(set)}>
+                <FileDown />
+                Xuất PDF
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem onSelect={() => actions.onDuplicate(set)}>
               <Copy />
               Nhân bản

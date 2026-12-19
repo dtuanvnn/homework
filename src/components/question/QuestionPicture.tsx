@@ -14,9 +14,10 @@ import type { QuestionImage } from '@/lib/types'
 export default function QuestionPicture({ question, className }: { question: { image?: QuestionImage; imageUrl?: string }; className?: string }) {
   const router = useRouter()
   const [retried, setRetried] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
   const [offlineUrl, setOfflineUrl] = useState<string | null>(null)
   const path = question.image?.path
+  const failed = question.imageUrl !== undefined && failedUrl === question.imageUrl
   const wantsOffline = Boolean(path) && (!question.imageUrl || failed || (typeof navigator !== 'undefined' && !navigator.onLine))
 
   useEffect(() => {
@@ -38,7 +39,7 @@ export default function QuestionPicture({ question, className }: { question: { i
 
   if (!question.image) return null
   const { width, height } = question.image
-  const src = offlineUrl ?? question.imageUrl
+  const src = offlineUrl ?? (failed ? undefined : question.imageUrl)
   if (!src) {
     return (
       // No signed URL (e.g. the file is gone from Storage): keep the space, say so, don't pulse forever.
@@ -61,7 +62,7 @@ export default function QuestionPicture({ question, className }: { question: { i
       className={cn('h-auto max-h-80 w-auto max-w-full rounded-xl border border-slate-200 bg-white object-contain', className)}
       onError={() => {
         if (offlineUrl) return
-        setFailed(true)
+        setFailedUrl(question.imageUrl ?? null)
         if (retried || !navigator.onLine) return
         setRetried(true)
         router.refresh()

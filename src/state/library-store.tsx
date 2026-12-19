@@ -38,6 +38,8 @@ interface LibraryStore {
   getSet: (id: string) => ExerciseSet | undefined
   /** Cached questions of a set; fetched on first request, [] until loaded. */
   getQuestions: (id: string) => Question[]
+  /** Cached questions, or fetches them and resolves; pass `fresh` to bypass a cached read. Rejects on failure and can be retried. */
+  ensureQuestions: (id: string, fresh?: boolean) => Promise<Question[]>
   questionsLoaded: (id: string) => boolean
   getAttachments: (id: string) => Attachment[]
   /** Seeds the cache with data the server already loaded (detail page). */
@@ -93,24 +95,40 @@ export function LibraryProvider({
 
   const [questions, setQuestions] = useState<Record<string, Question[]>>({})
   const [attachments, setAttachments] = useState<Record<string, Attachment[]>>({})
-  const loading = useRef(new Set<string>())
+  /** In-flight question loads by set id, shared by lazy and awaited callers. */
+  const pending = useRef(new Map<string, Promise<Question[]>>())
 
   const getSet = useCallback((id: string) => sets.find((s) => s.id === id), [sets])
+
+  const ensureQuestions = useCallback(
+    (id: string, fresh = false): Promise<Question[]> => {
+      const cached = questions[id]
+      if (cached && !fresh) return Promise.resolve(cached)
+      const inFlight = pending.current.get(id)
+      if (inFlight) return inFlight
+      const request = loadQuestions(id)
+        .then(unwrap)
+        .then((qs) => {
+          setQuestions((prev) => ({ ...prev, [id]: qs }))
+          return qs
+        })
+        .finally(() => {
+          pending.current.delete(id)
+        })
+      pending.current.set(id, request)
+      return request
+    },
+    [questions],
+  )
 
   const getQuestions = useCallback(
     (id: string) => {
       const cached = questions[id]
       if (cached) return cached
-      if (!loading.current.has(id)) {
-        loading.current.add(id)
-        void loadQuestions(id)
-          .then(unwrap)
-          .then((qs) => setQuestions((prev) => (prev[id] ? prev : { ...prev, [id]: qs })))
-          .catch(() => loading.current.delete(id))
-      }
+      void ensureQuestions(id).catch(() => {})
       return []
     },
-    [questions],
+    [questions, ensureQuestions],
   )
   const questionsLoaded = useCallback((id: string) => id in questions, [questions])
   const getAttachments = useCallback((id: string) => attachments[id] ?? [], [attachments])
@@ -257,6 +275,7 @@ export function LibraryProvider({
       sets,
       getSet,
       getQuestions,
+      ensureQuestions,
       questionsLoaded,
       getAttachments,
       primeSet,
@@ -267,7 +286,7 @@ export function LibraryProvider({
       assignSet,
       createSet,
     }),
-    [assignments, addAssignments, editAssignment, removeAssignment, sets, getSet, getQuestions, questionsLoaded, getAttachments, primeSet, persist, duplicateSet, deleteSet, assignSet, createSet],
+    [assignments, addAssignments, editAssignment, removeAssignment, sets, getSet, getQuestions, ensureQuestions, questionsLoaded, getAttachments, primeSet, persist, duplicateSet, deleteSet, assignSet, createSet],
   )
 
   return <LibraryContext.Provider value={value}>{children}</LibraryContext.Provider>

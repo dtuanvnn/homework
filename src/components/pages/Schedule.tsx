@@ -18,7 +18,7 @@ import { Badge } from "@/components/ui/badge"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import AssignSheet from "@/components/schedule/AssignSheet"
 import EditAssignmentSheet from "@/components/schedule/EditAssignmentSheet"
-import PrintableExercise from "@/components/schedule/PrintableExercise"
+import PrintableExercise from "@/components/print/PrintableExercise"
 import { useLibrary } from "@/state/library-store"
 import { useRequiredStudent } from "@/components/layout/AppFrame"
 import { addDays, startOfWeek } from "@/lib/dates"
@@ -438,6 +438,7 @@ export default function Schedule({ now }: { now: string }) {
           set={printSet}
           questions={library.getQuestions(printSet.id)}
           note={printing.parentNote}
+          studentName={student.name}
           onDone={finishPrint}
         />
       )}
